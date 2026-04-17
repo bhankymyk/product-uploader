@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "uploader",
+    "name": "Product Uploader",
     "slug": "uploader",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/splash-product-uploader.png",
     "scheme": "uploader",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -30,12 +30,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/splash-product-uploader.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#f8fafc",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#f8fafc"
           }
         }
       ]

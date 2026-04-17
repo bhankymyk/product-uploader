@@ -2,7 +2,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { memo, useCallback, useMemo, useState } from 'react';
 import {
-  Alert,
   FlatList,
   Keyboard,
   Pressable,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 import { MAX_PRODUCTS, Product, useProductsActions, useProductsState } from '@/context/products-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -152,6 +152,16 @@ export default function HomeScreen() {
     return `${products.length}/${MAX_PRODUCTS} added • ${remainingSlots} slot${remainingSlots === 1 ? '' : 's'} left`;
   }, [isLimitReached, products.length, remainingSlots]);
 
+  const showToast = useCallback((message: string, type: 'success' | 'error') => {
+    Toast.show({
+      type,
+      text1: message,
+      position: 'top',
+      visibilityTime: 2500,
+      autoHide: true,
+    });
+  }, []);
+
   const setField = useCallback(<K extends keyof FormState>(field: K, value: FormState[K]) => {
     setForm((prev) => {
       if (prev[field] === value) {
@@ -173,13 +183,21 @@ export default function HomeScreen() {
   }, []);
 
   const onNameChange = useCallback((value: string) => setField('name', value), [setField]);
-  const onPriceChange = useCallback((value: string) => setField('price', value), [setField]);
+  const onPriceChange = useCallback(
+    (value: string) => {
+      const cleaned = value.replace(/[^0-9.]/g, '');
+      const [whole = '', ...decimals] = cleaned.split('.');
+      const normalizedValue = decimals.length > 0 ? `${whole}.${decimals.join('')}` : whole;
+      setField('price', normalizedValue);
+    },
+    [setField],
+  );
 
   const pickImage = useCallback(async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permission.granted) {
-      Alert.alert('Permission required', 'Please allow gallery access to choose a product photo.');
+      showToast('Please allow gallery access to choose a product photo.', 'error');
       return;
     }
 
@@ -192,7 +210,7 @@ export default function HomeScreen() {
     if (!result.canceled && result.assets[0]?.uri) {
       setField('photoUri', result.assets[0].uri);
     }
-  }, [setField]);
+  }, [setField, showToast]);
 
   const validateForm = useCallback(() => {
     const nextErrors: FormErrors = {};
@@ -228,7 +246,7 @@ export default function HomeScreen() {
 
   const handleAddProduct = useCallback(() => {
     if (isLimitReached) {
-      Alert.alert('Limit reached', `You can only upload up to ${MAX_PRODUCTS} products.`);
+      showToast(`You can only upload up to ${MAX_PRODUCTS} products.`, 'error');
       return;
     }
 
@@ -241,24 +259,26 @@ export default function HomeScreen() {
     const result = addProduct(validated);
 
     if (!result.success && result.reason === 'limit_reached') {
-      Alert.alert('Limit reached', `You can only upload up to ${MAX_PRODUCTS} products.`);
+      showToast(`You can only upload up to ${MAX_PRODUCTS} products.`, 'error');
       return;
     }
 
     setForm(initialFormState);
     setErrors({});
     Keyboard.dismiss();
+    showToast('Product uploaded successfully.', 'success');
 
     if (products.length + 1 === MAX_PRODUCTS) {
-      Alert.alert('Limit reached', `You have reached the ${MAX_PRODUCTS} product limit.`);
+      showToast(`You have reached the ${MAX_PRODUCTS} product limit.`, 'error');
     }
-  }, [addProduct, isLimitReached, products.length, validateForm]);
+  }, [addProduct, isLimitReached, products.length, showToast, validateForm]);
 
   const handleRemoveProduct = useCallback(
     (id: string) => {
       removeProduct(id);
+      showToast('Product removed successfully.', 'success');
     },
-    [removeProduct],
+    [removeProduct, showToast],
   );
 
   const renderProduct = useCallback(
