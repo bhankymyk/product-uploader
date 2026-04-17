@@ -1,50 +1,100 @@
-# Welcome to your Expo app 👋
+# Product Uploader (React Native)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A basic mobile app that allows users to upload up to 5 products with:
+- product name
+- product photo
+- product price
 
-## Get started
+The app prevents uploads beyond the limit and notifies users when the limit is reached.
+
+## What Was Built
+
+- Product upload form with validation
+  - Name is required
+  - Price is required and must be a valid number greater than 0
+  - Photo is required
+- Product list UI showing image, name, and formatted price
+- Remove action for each product
+- Hard limit of 5 products
+  - Add button is disabled at the limit
+  - Alert is shown when trying to add beyond the limit
+- Local persistence using AsyncStorage
+  - Products are restored when the app reopens
+
+## Why This Approach
+
+### 1) React Native + Expo
+- Fast setup and iteration
+- Reliable tooling for iOS/Android testing
+- Easy integration with native features like image picker
+
+### 2) Context + `useReducer` for local state
+- Fits the scope without overengineering
+- Keeps state logic centralized and explicit (add/remove/hydrate)
+- Scales better than isolated `useState` when behavior grows
+
+### 3) Defensive business rules in both UI and state layer
+- UI disables add action at 5 products for clear UX
+- Reducer still enforces the same limit to prevent accidental bypass
+- Ensures consistency and correctness
+
+### 4) AsyncStorage persistence
+- Improves demo experience (data survives restarts)
+- Simple and appropriate for local, small dataset persistence
+
+## Project Structure
+
+- `app/_layout.tsx`:
+  - App root layout and provider wiring
+- `app/index.tsx`:
+  - Main screen UI (form + list + interactions)
+- `context/products-context.tsx`:
+  - Product state, reducer actions, limit logic, hydration/persistence
+
+## How It Works
+
+1. On app load, `ProductsProvider` hydrates products from AsyncStorage.
+2. User fills the form (name, price, photo) and taps **Add Product**.
+3. Form validates input before dispatching add action.
+4. Reducer adds product only if count is less than `MAX_PRODUCTS` (5).
+5. Product list updates immediately.
+6. Any state change is persisted back to AsyncStorage.
+
+## Run Locally
+
+### Prerequisites
+- Node.js
+- npm
+- Expo CLI (via `npx expo ...`)
+- iOS Simulator / Android Emulator or Expo Go app
+
+### Steps
 
 1. Install dependencies
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
 2. Start the app
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
 ```bash
-npm run reset-project
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+3. Open on a target device
+- press `i` for iOS simulator
+- press `a` for Android emulator
+- or scan QR with Expo Go
 
-## Learn more
+## How to Use the App
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. Enter product name.
+2. Enter product price.
+3. Tap the photo picker and choose an image from gallery.
+4. Tap **Add Product**.
+5. Repeat until 5 products are added.
+6. At 5 products:
+   - add is blocked
+   - limit message/alert is shown
+7. Use **Remove** on any item to free up a slot.
