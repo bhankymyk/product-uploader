@@ -20,7 +20,7 @@ function AppNavigator() {
 
   return (
     <Stack>
-      <Stack.Screen name="index" options={{ title: 'Product Uploader' }} />
+      <Stack.Screen name="index" options={{ title: 'Product Uploader', headerTitleAlign: 'center' }} />
     </Stack>
   );
 }
